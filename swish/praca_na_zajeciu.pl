@@ -32,11 +32,26 @@ statystyki_drzewa(dziel(A, B), Ilelisci, Ilewezlow) :-
     statystyki_drzewa(B, IlelisciB, IlewezlowB),
     Ilelisci is IlelisciA + IlelisciB,
     Ilewezlow is IlewezlowA + IlewezlowB + 1.
+    
     oblicz(stala(X), X).
 oblicz(plus(A, B), WynikA) :-
    oblicz(A, WynikA),
-   oblicz(B, WynikB).
-
+   oblicz(B, WynikB),
+   Wynik is WynikA + WynikB.
+   oblicz(stala(X), X).
+   oblicz(minus(A, B), WynikA) :-
+   oblicz(A, WynikA),
+   oblicz(B, WynikB),
+   Wynik is WynikA - WynikB.
+   oblicz(razy(A, B), WynikA) :-
+   oblicz(A, WynikA),
+   oblicz(B, WynikB),
+   Wynik is WynikA * WynikB.
+   oblicz(dziel(A, B), WynikA) :-
+   oblicz(A, WynikA),
+   oblicz(B, WynikB),
+   Wynik is WynikA / WynikB.
+   
 stopien_wyjsciowy(W, N) :-
     setof(X, krawedz(W, X), Sasiedzi),
     length(Sasiedzi, N).
