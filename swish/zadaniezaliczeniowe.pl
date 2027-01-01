@@ -78,13 +78,13 @@ usun(X, [X|Reszta], Reszta).
 usun(X, [Y|Lista], [Y|Reszta]) :-             
     usun(X, Lista, Reszta).        
 
-%warunek zwiedzaj umożliwia zwiedzanie. jeżeli przy zapytaniu wpiszemy "nieodwiedzone(A), zwiedzaj(hol, A, Wynik)." to agent odwiedzi wszystkie pokoje w kolejności zapisywania, również nie będzie robić nie istniających
-%przejść dlatego że wszystkie możliwe przejścia zapisane w bazie wiedzy
+%warunek zwiedzaj umożliwia zwiedzanie. jeżeli przy zapytaniu wpiszemy "nieodwiedzone(A), zwiedzaj(hol, A, Wynik)." to agent odwiedzi wszystkie pokoje w kolejności zapisywania, również nie będzie robić
+%nie istniających przejść dlatego że wszystkie możliwe przejścia zapisane w bazie wiedzy
 zwiedzaj(Pokoj, Lista, Wynik) :-
     sasiad(Pokoj, Nastepny),
     usun(Nastepny, Lista, Lista2), 
-    !,                                        
-    write([ide_z, Pokoj, do, Nastepny]), nl,
+    !,   %nie wracamy                                     
+    write([ide_z, Pokoj, do, Nastepny]), nl, %nl oznacza "new line" przeczytałęm o tym na stronie "https://www.swi-prolog.org/pldoc/doc_for?object=nl/0"
     zwiedzaj(Nastepny, Lista2, Lista3),
     write([wracam_z, Nastepny, do, Pokoj]), nl,
     zwiedzaj(Pokoj, Lista3, Wynik).
@@ -97,3 +97,14 @@ do_przeniesienia(['wlocznia longinusa w pokrowcu',
     'maska majory', 'kostka rubika z usterka', 'jedyny pierscien',
     'lalka annabelle w sweterku', 'koc w kratke z fredzlami',
     'ksiega przeznaczenia']).
+
+odloz(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
+    usun(P, Plecak, Plecak2), %usuwamy przemiot z plecaka funkcje usun definiowałem wcześniej
+    miejsce_docelowe(Pokoj, P), %musi to być takie P które jest przedmiotem w punkcie docelowym
+    !, %nie wracamy
+    ciezar(P, Waga),
+    Sila2 is Sila + Waga, %koregujemy sile
+    write([odkladam, P, w, Pokoj]), nl,
+    odloz(Pokoj, [Pokoje, Rzeczy, Plecak2, Sila2], Wynik).
+
+odloz(_, Stan, Stan).
