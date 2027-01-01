@@ -72,17 +72,16 @@ nieodwiedzone(['punkt kontrolny', 'sklepik z komiksami', 'szatnia bohaterow',
 sasiad(A, B) :- przejscie(A, B).
 sasiad(A, B) :- przejscie(B, A).
 
-%dodam funkcje usun aby usuwać elementy z listy i nie iść z powrotem w odwiedzone pokoje, tylko jeżeli przejście przez nie jest komieczne dla 
-%dotarcia do innego celu
+%usun usuwa element z listy. Dzięki temu agent w jednym obchodzie nie wchodzi drugi raz jako do nowego do odwiedzonego pokoju; może do niego tylko wrócić
 usun(X, [X|Reszta], Reszta).                  
 usun(X, [Y|Lista], [Y|Reszta]) :-             
     usun(X, Lista, Reszta).        
 
 %funkcja zwiedzaj będzie odpowiadała za zwiedzanie
 zwiedzaj(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
-    sasiad(Pokoj, N),  %Pokój to hol, nastęny toinny pokój któru graniczy z holem. agent porusza się według przejść dlatego że za pomocą nich jest zdefiniowana funkcja sasiad
-    usun(N, Pokoje, Pokoje2),  %usuwamy pokój w którym byliśmy
-    !,  %nie wracamy
+    sasiad(Pokoj, N),  % Pokoj to aktualny pokój (na początku hol), N to pokój sąsiedni
+    usun(N, Pokoje, Pokoje2),  %udaje się tylko, gdy N nie był odwiedzony; usuwamy N z listy
+    !,  %zatwierdzamy wybór sąsiada
     write([ide_z, Pokoj, do, N]), nl, %nl to "new line" o niej przeczytałem na stronie "https://www.swi-prolog.org/pldoc/man?predicate=nl/0"
     odloz(N, [Pokoje2, Rzeczy, Plecak, Sila], Stan1),
     podnies(N, Stan1, Stan2),
@@ -99,7 +98,7 @@ podnies(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
     usun(P, Rzeczy, Rzeczy2),
     ciezar(P, Waga),
     Waga =< Sila,
-    !, %nie wracamy
+    !, % zatwierdzamy wybór przedmiotu
     Sila2 is Sila - Waga, %koregujemy siłe po usunięciu przedmiota
     write([podnosze, P, w, Pokoj]), nl,
     podnies(Pokoj, [Pokoje, Rzeczy2, [P|Plecak], Sila2], Wynik).
@@ -124,7 +123,7 @@ odloz(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
 
 odloz(_, Stan, Stan).
 
-za_ciezki(Udzwig) :-  %definiujemy siłę udzwiga
+za_ciezki(Udzwig) :-  % sprawdza, czy jakiś przedmiot jest cięższy niż udźwig
     ciezar(_, Waga),
     Waga > Udzwig.
 
@@ -151,7 +150,7 @@ obchod(Start, [_, Rzeczy, Plecak, Sila], Wynik) :-   %żeby obchodzić pokoje ma
 
 sprawdz(_, [_, R, P, _], [_, R, P, _]) :-
     !,
-    write([brak_rozwiazania]), nl. %jeżeli w plecaku nie nastąpiła zmiana to kończymy
+    write([brak_rozwiazania]), nl. %jeżeli plecak i lista rzeczy do zabrania się nie zmieniły, nie ma rozwiązania
 
 sprawdz(Start, _, NowyStan) :-
     pracuj(Start, NowyStan).  %jeżeli nastąpiła to kontynuujemy
