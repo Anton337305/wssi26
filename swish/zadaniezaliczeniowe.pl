@@ -108,4 +108,36 @@ odloz(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
     odloz(Pokoj, [Pokoje, Rzeczy, Plecak2, Sila2], Wynik).
 
 odloz(_, Stan, Stan).
-%wszystko działa
+%wszystko działa (na razie XD)
+
+%definiujemy za ciężki zeby warunek udzwig miał sens
+za_ciezki(Udzwig) :-
+    ciezar(_, Waga),
+    Waga > Udzwig. %jeżeli waga jest większa od udzwiga to przedmiot jest za ciezki
+szukaj(_, Udzwig) :-
+    za_ciezki(Udzwig),
+    !,
+    write([brak_rozwiazania]), nl. %dodajemy opcja braku rozwiązania
+
+szukaj(Start, Udzwig) :-
+    do_przeniesienia(Rzeczy),
+    pracuj(Start, [[], Rzeczy, [], Udzwig]).
+
+pracuj(_, [_, [], [], _]) :- !.  %stan końcowy kiedy nie zostało rzeczy i plecak jest pusty
+
+pracuj(Start, Stan) :-      %definiujemy funkcje pracuj jako obchody i sprawdzenia
+    obchod(Start, Stan, NowyStan),
+    sprawdz(Start, Stan, NowyStan).
+
+obchod(Start, [_, Rzeczy, Plecak, Sila], Wynik) :-  %obchodzimy pokoje dopoki mamy nieodwiedzone, odkładamy i podnosimy przednioty i zwiedzamy muzeum
+    nieodwiedzone(Pokoje),
+    odloz(Start, [Pokoje, Rzeczy, Plecak, Sila], Stan1),
+    podnies(Start, Stan1, Stan2),
+    zwiedzaj(Start, Stan2, Wynik).
+
+sprawdz(_, [_, R, P, _], [_, R, P, _]) :-
+    !,
+    write([brak_rozwiazania]), nl.  %jezeli plecak nie zmienił sie to pracujemy
+
+sprawdz(Start, _, NowyStan) :-
+    pracuj(Start, NowyStan). %i na odwrót, jezeli nadeszła zmiana to kontynuujemy
