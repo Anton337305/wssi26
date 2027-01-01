@@ -90,3 +90,10 @@ zwiedzaj(Pokoj, Lista, Wynik) :-
     zwiedzaj(Pokoj, Lista3, Wynik).
 zwiedzaj(_, Lista, Lista).
 %po sprawdzeniu otrzymamy ścieżke według której agent chodził
+
+%wypisze wszystkie przedmioty w jedną liste
+do_przeniesienia(['wlocznia longinusa w pokrowcu',
+    'wilgotny recznik autostopowicza', 'behelit', 'rdzen s2',
+    'maska majory', 'kostka rubika z usterka', 'jedyny pierscien',
+    'lalka annabelle w sweterku', 'koc w kratke z fredzlami',
+    'ksiega przeznaczenia']).
