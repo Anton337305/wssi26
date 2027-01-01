@@ -73,11 +73,13 @@ sasiad(A, B) :- przejscie(A, B).
 sasiad(A, B) :- przejscie(B, A).
 
 %usun usuwa element z listy. Dzięki temu agent w jednym obchodzie nie wchodzi drugi raz jako do nowego do odwiedzonego pokoju; może do niego tylko wrócić
-usun(X, [X|Reszta], Reszta).                  
-usun(X, [Y|Lista], [Y|Reszta]) :-             
+usun(X, [X|Reszta], Reszta).    %X jest pierwszy: usuwamy go              
+usun(X, [Y|Lista], [Y|Reszta]) :-     %inaczej zostawiamy Y i szukamy dalj         
     usun(X, Lista, Reszta).        
 
 %funkcja zwiedzaj będzie odpowiadała za zwiedzanie
+%stan = [Pokoje do odwiedzenia, Rzeczy do zabrania, Plecak, Sila]
+
 zwiedzaj(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
     sasiad(Pokoj, N),  % Pokoj to aktualny pokój (na początku hol), N to pokój sąsiedni
     usun(N, Pokoje, Pokoje2),  %udaje się tylko, gdy N nie był odwiedzony; usuwamy N z listy
@@ -90,20 +92,20 @@ zwiedzaj(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
     odloz(Pokoj, Stan3, Stan4),
     zwiedzaj(Pokoj, Stan4, Wynik).
 
-zwiedzaj(_, Stan, Stan).
+zwiedzaj(_, Stan, Stan).   %brak nowych sąsiadów: koniec przeszukiwania z tego pokoju
 
 %podnosimy przedmioty
 podnies(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
     przedmiot(Pokoj, P),
     usun(P, Rzeczy, Rzeczy2),
     ciezar(P, Waga),
-    Waga =< Sila,
+    Waga =< Sila,    %czy agent udźwignie przedmiot
     !, % zatwierdzamy wybór przedmiotu
     Sila2 is Sila - Waga, %koregujemy siłe po usunięciu przedmiota
     write([podnosze, P, w, Pokoj]), nl,
     podnies(Pokoj, [Pokoje, Rzeczy2, [P|Plecak], Sila2], Wynik).
 
-podnies(_, Stan, Stan).
+podnies(_, Stan, Stan).   %nie ma już czego podnieść
 
 %trorzymy nową liste do kolejnych manipulacji
 do_przeniesienia(['wlocznia longinusa w pokrowcu',
@@ -136,12 +138,13 @@ szukaj(Start, Udzwig) :-
     do_przeniesienia(Rzeczy),
     pracuj(Start, [[], Rzeczy, [], Udzwig]).
 
-pracuj(_, [_, [], [], _]) :- !. 
+pracuj(_, [_, [], [], _]) :- !.    %nic do zabrania ipusty plecak:koniec
 
 pracuj(Start, Stan) :-   %definiujemy prace poprzez obchód i sprawdz
     obchod(Start, Stan, NowyStan),
     sprawdz(Start, Stan, NowyStan).
 
+%jeden obchód muzeum
 obchod(Start, [_, Rzeczy, Plecak, Sila], Wynik) :-   %żeby obchodzić pokoje mamy mieć w liście nieodwiedzone. podnosimy i odkładamy przedmioty, zwiedzamy dalej
     nieodwiedzone(Pokoje),
     odloz(Start, [Pokoje, Rzeczy, Plecak, Sila], Stan1),
