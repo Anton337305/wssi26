@@ -104,7 +104,8 @@ odloz(Pokoj, [Pokoje, Rzeczy, Plecak, Sila], Wynik) :-
     !, %nie wracamy
     ciezar(P, Waga),
     Sila2 is Sila + Waga, %koregujemy sile
-    write([odkladam, P, w, Pokoj]), nl,
+    write([odkladam, P, w, Pokoj]), nl, %zapisujemy
     odloz(Pokoj, [Pokoje, Rzeczy, Plecak2, Sila2], Wynik).
 
 odloz(_, Stan, Stan).
+%wszystko działa
