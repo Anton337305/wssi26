@@ -1,3 +1,5 @@
+%robie baze wiedzy dla programu
+
 przedmiot('punkt kontrolny', 'wlocznia longinusa w pokrowcu').
 przedmiot('sklepik z komiksami', 'wilgotny recznik autostopowicza').
 przedmiot('szatnia bohaterow', 'behelit').
@@ -59,6 +61,7 @@ przejscie('komnata tajemnic', 'archiwum zwojow').
 przejscie('ogrod marzen', 'archiwum zwojow').
 przejscie('archiwum zwojow', 'biblioteka zakletych ksiag').
 
+%listaa pokoji nieodwiedzonych dla umożliwienia przemieszczenia się
 nieodwiedzone(['punkt kontrolny', 'sklepik z komiksami', 'szatnia bohaterow',
     'laboratorium wynalazcow', 'sala tronowa', 'zbrojownia rycerzy',
     'grobowiec faraona', 'katakumby cieni', 'komnata mocy',
@@ -66,13 +69,17 @@ nieodwiedzone(['punkt kontrolny', 'sklepik z komiksami', 'szatnia bohaterow',
     'dziedziniec tytanow', 'komnata tajemnic', 'ogrod marzen',
     'archiwum zwojow', 'biblioteka zakletych ksiag']).
 
+%umożliwiam chodzenie w obie strony czyli możliwość powrotu
 sasiad(A, B) :- przejscie(A, B).
 sasiad(A, B) :- przejscie(B, A).
 
+%jezeli X jest pierwszym elementem w liście to usuwamy X, jeżeli nie to szukamy X w ogonie i usuwamy. funkcja usun jest potrebna dla umożliwienia chodzenia
 usun(X, [X|Reszta], Reszta).                  
 usun(X, [Y|Lista], [Y|Reszta]) :-             
     usun(X, Lista, Reszta).        
 
+%warunek zwiedzaj umożliwia zwiedzanie. jeżeli przy zapytaniu wpiszemy "nieodwiedzone(A), zwiedzaj(hol, A, Wynik)." to agent odwiedzi wszystkie pokoje w kolejności zapisywania, również nie będzie robić nie istniających
+%przejść dlatego że wszystkie możliwe przejścia zapisane w bazie wiedzy
 zwiedzaj(Pokoj, Lista, Wynik) :-
     sasiad(Pokoj, Nastepny),
     usun(Nastepny, Lista, Lista2), 
@@ -81,5 +88,6 @@ zwiedzaj(Pokoj, Lista, Wynik) :-
     zwiedzaj(Nastepny, Lista2, Lista3),
     write([wracam_z, Nastepny, do, Pokoj]), nl,
     zwiedzaj(Pokoj, Lista3, Wynik).
-
+%po sprawdzeniu otrzymamy ścieżke według której agent chodził
 zwiedzaj(_, Lista, Lista).
+
