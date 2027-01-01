@@ -88,6 +88,5 @@ zwiedzaj(Pokoj, Lista, Wynik) :-
     zwiedzaj(Nastepny, Lista2, Lista3),
     write([wracam_z, Nastepny, do, Pokoj]), nl,
     zwiedzaj(Pokoj, Lista3, Wynik).
-%po sprawdzeniu otrzymamy ścieżke według której agent chodził
 zwiedzaj(_, Lista, Lista).
-
+%po sprawdzeniu otrzymamy ścieżke według której agent chodził
